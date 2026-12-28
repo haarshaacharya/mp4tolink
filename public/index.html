@@ -2,99 +2,532 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>MP4 to Public Link</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eork — Demo Video Linker</title>
   <style>
-    body {
-      font-family: system-ui, sans-serif;
-      background: #09090b;
-      color: #f4f4f5;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 100vh;
+    :root {
+      --bg: #09090b;
+      --panel: #111115;
+      --panel-2: #16161c;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.2);
+      --text: #f4f4f6;
+      --muted: #9a9aa6;
+      --accent: #2563eb;
+      --accent-hover: #3b82f6;
+      --accent-soft: rgba(37, 99, 235, 0.10);
+      --ok: #22c55e;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
       margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
     }
-    .card {
-      background: #18181b;
-      border: 1px solid #27272a;
-      padding: 32px;
+
+    .shell {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 16px;
+      background: var(--panel);
+      border: 1px solid var(--border);
       border-radius: 12px;
-      width: 100%;
-      max-width: 460px;
-      text-align: center;
     }
-    input[type="file"] { margin: 20px 0; width: 100%; color: #a1a1aa; }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      padding: 2px 7px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+    }
+
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #71717a;
+    }
+    .status-dot.ok { background: var(--ok); }
+    .status-dot.err { background: var(--accent-hover); }
+
     button {
-      background: #10b981;
-      color: #09090b;
-      border: none;
-      padding: 12px 24px;
-      border-radius: 8px;
-      font-weight: 600;
+      font-family: var(--sans);
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 8px 13px;
       cursor: pointer;
-      width: 100%;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.08s ease;
     }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    #result {
-      margin-top: 24px;
+    button:hover:not(:disabled) { border-color: var(--border-strong); background: #1e1e26; }
+    button:active:not(:disabled) { transform: scale(0.99); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .drawer {
       display: none;
-      background: #09090b;
-      padding: 16px;
-      border-radius: 8px;
-      border: 1px solid #27272a;
+      margin-top: 10px;
+      padding: 12px 14px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      gap: 10px;
+      align-items: center;
     }
-    a { color: #10b981; word-break: break-all; font-size: 14px; }
-    video { width: 100%; margin-top: 12px; border-radius: 6px; }
-    .copy-btn { margin-top: 10px; background: #27272a; color: #fff; padding: 8px; }
+    .drawer.open { display: flex; flex-wrap: wrap; }
+    .drawer input {
+      flex: 1;
+      min-width: 240px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 12px;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 12px;
+      outline: none;
+    }
+    .drawer input:focus { border-color: var(--accent-hover); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+    @media (max-width: 860px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .dropzone {
+      border: 1.5px dashed var(--border-strong);
+      border-radius: 12px;
+      padding: 36px 22px;
+      text-align: center;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.005));
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .dropzone:hover, .dropzone.drag {
+      border-color: var(--accent-hover);
+      background: var(--accent-soft);
+    }
+    .dropzone h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    .dropzone p {
+      margin: 8px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .chip {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 5px 9px;
+    }
+
+    .progress-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .progress {
+      flex: 1;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--bg);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .progress > i {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.15s ease;
+    }
+    .progress-text {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+      min-width: 84px;
+      text-align: right;
+    }
+    .progress-text.err { color: var(--accent-hover); }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 12px 16px;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .section-title {
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+    .link-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .link-box a {
+      flex: 1;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text);
+      text-decoration: none;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .link-box a:hover { text-decoration: underline; }
+
+    .video-frame {
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #000;
+      aspect-ratio: 16 / 9;
+      display: grid;
+      place-items: center;
+    }
+    .video-frame video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .video-placeholder {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h2 style="margin-top:0;">MP4 → Public Link</h2>
-    <input type="file" id="videoInput" accept="video/mp4,video/*" />
-    <button id="uploadBtn" onclick="uploadVideo()">Convert to Link</button>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-label="Eork">
+          <svg width="86" height="24" viewBox="0 0 260 72" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Eork logo">
+            <path d="M8 8H86L76 22H23V31H66V43H23V54H78L88 68H8V8Z" fill="#2563eb"/>
+            <path d="M122 24C139 24 150 34 150 47C150 60 139 70 122 70C105 70 94 60 94 47C94 34 105 24 122 24ZM122 36C113 36 108 41 108 47C108 53 113 58 122 58C131 58 136 53 136 47C136 41 131 36 122 36Z" fill="#2563eb"/>
+            <path d="M161 25H175V33C179 27 185 24 193 24H198V38H191C181 38 175 43 175 53V68H161V25Z" fill="#2563eb"/>
+            <path d="M207 8H221V42L242 25H260L235 45L261 68H242L221 49V68H207V8Z" fill="#2563eb"/>
+          </svg>
+        </div>
+        <span class="brand-tag">demo link utility</span>
+      </div>
+      <div class="top-right">
+        <div class="status-pill" id="countPill">LINKS: 0</div>
+        <div class="status-pill">
+          <span class="status-dot" id="apiDot"></span>
+          <span id="apiText">checking api</span>
+        </div>
+        <button type="button" id="toggleDrawer">Backend URL</button>
+      </div>
+    </header>
 
-    <div id="result">
-      <a id="videoLink" href="#" target="_blank"></a>
-      <button class="copy-btn" onclick="copyLink()">Copy Link</button>
-      <video id="preview" controls></video>
+    <form class="drawer" id="drawer">
+      <input id="apiInput" type="url" placeholder="https://your-backend.onrender.com (blank = same origin)" />
+      <button type="submit">Save</button>
+      <button type="button" id="resetApi">Reset</button>
+    </form>
+
+    <div class="grid">
+      <section class="card">
+        <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload video">
+          <h1 id="fileTitle">Drop your hackathon demo video</h1>
+          <p id="fileSub">Click to browse or drag an MP4 / WEBM file here</p>
+          <input id="fileInput" type="file" accept="video/mp4,video/*" hidden />
+        </div>
+
+        <div class="chips">
+          <span class="chip" id="chipFormat">FORMAT: MP4 / WEBM</span>
+          <span class="chip" id="chipSize">LIMIT: 200 MB</span>
+          <span class="chip" id="chipHost">HOST: AUTO</span>
+        </div>
+
+        <div class="progress-row">
+          <div class="progress"><i id="progressBar"></i></div>
+          <span class="progress-text" id="statusText">Ready</span>
+        </div>
+
+        <button class="btn-primary" id="uploadBtn" type="button">Generate Shareable Link</button>
+      </section>
+
+      <section class="card">
+        <div class="section-title">Output &amp; Preview</div>
+
+        <div class="link-box">
+          <a id="outLink" href="#" target="_blank" rel="noopener">No link generated yet</a>
+          <button type="button" id="copyBtn" disabled>Copy</button>
+        </div>
+
+        <div class="video-frame" id="videoFrame">
+          <span class="video-placeholder" id="videoPlaceholder">Preview appears after upload</span>
+          <video id="videoPlayer" controls preload="metadata" style="display:none;"></video>
+        </div>
+      </section>
     </div>
   </div>
 
   <script>
-    async function uploadVideo() {
-      const file = document.getElementById("videoInput").files[0];
-      if (!file) return alert("Pehle MP4 video select karo!");
+    const API_KEY = "eork_backend_url";
+    localStorage.removeItem("eork_history_v1");
 
-      const btn = document.getElementById("uploadBtn");
-      btn.disabled = true;
-      btn.innerText = "Uploading...";
+    const countPill = document.getElementById("countPill");
+    const apiDot = document.getElementById("apiDot");
+    const apiText = document.getElementById("apiText");
+    const toggleDrawer = document.getElementById("toggleDrawer");
+    const drawer = document.getElementById("drawer");
+    const apiInput = document.getElementById("apiInput");
+    const dropzone = document.getElementById("dropzone");
+    const fileInput = document.getElementById("fileInput");
+    const uploadBtn = document.getElementById("uploadBtn");
+    const progressBar = document.getElementById("progressBar");
+    const statusText = document.getElementById("statusText");
+    const outLink = document.getElementById("outLink");
+    const copyBtn = document.getElementById("copyBtn");
+    const videoPlayer = document.getElementById("videoPlayer");
+    const videoPlaceholder = document.getElementById("videoPlaceholder");
 
-      const formData = new FormData();
-      formData.append("video", file);
+    let selectedFile = null;
+    let currentUrl = "";
 
+    const getApiBase = () => (localStorage.getItem(API_KEY) || "").trim().replace(/\/+$/, "");
+
+    function syncEndpointButton() {
+      const hasSaved = Boolean(getApiBase());
+      toggleDrawer.style.display = hasSaved ? "none" : "inline-flex";
+      if (hasSaved) drawer.classList.remove("open");
+    }
+
+    const setCount = (n) => {
+      if (typeof n === "number" && !Number.isNaN(n)) {
+        countPill.textContent = `LINKS: ${n}`;
+      }
+    };
+
+    const fmtSize = (bytes) => {
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    };
+
+    const setStatus = (text, isErr = false) => {
+      statusText.textContent = text;
+      statusText.className = isErr ? "progress-text err" : "progress-text";
+    };
+
+    async function checkApi() {
+      const base = getApiBase();
+      apiDot.className = "status-dot";
+      apiText.textContent = "checking api";
       try {
-        const res = await fetch("/api/upload", { method: "POST", body: formData });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "Upload failed");
-
-        const linkEl = document.getElementById("videoLink");
-        linkEl.href = data.url;
-        linkEl.innerText = data.url;
-        document.getElementById("preview").src = data.url;
-        document.getElementById("result").style.display = "block";
-      } catch (err) {
-        alert("Error: " + err.message);
-      } finally {
-        btn.disabled = false;
-        btn.innerText = "Upload Another Video";
+        const res = await fetch(`${base}/health`, { cache: "no-store" });
+        if (!res.ok) throw new Error();
+        const data = await res.json().catch(() => ({}));
+        if (typeof data.generatedLinks === "number") setCount(data.generatedLinks);
+        apiDot.className = "status-dot ok";
+        apiText.textContent = base ? "render connected" : "local connected";
+      } catch {
+        apiDot.className = "status-dot err";
+        apiText.textContent = "api offline";
       }
     }
 
-    function copyLink() {
-      navigator.clipboard.writeText(document.getElementById("videoLink").href);
-      alert("Link copied!");
+    function selectFile(file) {
+      if (!file) return;
+      selectedFile = file;
+      document.getElementById("fileTitle").textContent = file.name;
+      document.getElementById("fileSub").textContent = "Ready to upload for hackathon submission";
+      document.getElementById("chipFormat").textContent = `TYPE: ${file.type || "video/mp4"}`;
+      document.getElementById("chipSize").textContent = `SIZE: ${fmtSize(file.size)}`;
+      setStatus("Ready");
     }
+
+    toggleDrawer.addEventListener("click", () => {
+      drawer.classList.toggle("open");
+      apiInput.focus();
+    });
+
+    drawer.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = apiInput.value.trim().replace(/\/+$/, "");
+      if (val) localStorage.setItem(API_KEY, val);
+      else localStorage.removeItem(API_KEY);
+      drawer.classList.remove("open");
+      syncEndpointButton();
+      checkApi();
+    });
+
+    document.getElementById("resetApi").addEventListener("click", () => {
+      localStorage.removeItem(API_KEY);
+      apiInput.value = "";
+      syncEndpointButton();
+      checkApi();
+    });
+
+    dropzone.addEventListener("click", () => fileInput.click());
+    dropzone.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInput.click(); }
+    });
+    fileInput.addEventListener("change", (e) => selectFile(e.target.files[0]));
+    ["dragenter", "dragover"].forEach((evt) =>
+      dropzone.addEventListener(evt, (e) => { e.preventDefault(); dropzone.classList.add("drag"); })
+    );
+    ["dragleave", "drop"].forEach((evt) =>
+      dropzone.addEventListener(evt, (e) => { e.preventDefault(); dropzone.classList.remove("drag"); })
+    );
+    dropzone.addEventListener("drop", (e) => selectFile(e.dataTransfer.files[0]));
+
+    uploadBtn.addEventListener("click", () => {
+      if (!selectedFile) return setStatus("Pick a file", true);
+
+      uploadBtn.disabled = true;
+      progressBar.style.width = "0%";
+      setStatus("Uploading...");
+
+      const xhr = new XMLHttpRequest();
+      xhr.open("POST", `${getApiBase()}/api/upload`);
+
+      xhr.upload.onprogress = (e) => {
+        if (!e.lengthComputable) return;
+        const pct = Math.round((e.loaded / e.total) * 100);
+        progressBar.style.width = `${pct}%`;
+        setStatus(`${pct}%`);
+      };
+
+      xhr.onload = () => {
+        uploadBtn.disabled = false;
+        let data = {};
+        try { data = JSON.parse(xhr.responseText || "{}"); } catch {}
+
+        if (xhr.status >= 200 && xhr.status < 300 && data.url) {
+          currentUrl = data.url;
+          progressBar.style.width = "100%";
+          setStatus("Completed");
+          document.getElementById("chipHost").textContent = `HOST: ${(data.host || "remote").toUpperCase()}`;
+          if (typeof data.totalLinks === "number") setCount(data.totalLinks);
+
+          outLink.href = data.url;
+          outLink.textContent = data.url;
+          copyBtn.disabled = false;
+
+          videoPlaceholder.style.display = "none";
+          videoPlayer.style.display = "block";
+          videoPlayer.src = data.url;
+
+          selectedFile = null;
+          fileInput.value = "";
+        } else {
+          setStatus(data.error || `Error ${xhr.status}`, true);
+        }
+      };
+
+      xhr.onerror = () => {
+        uploadBtn.disabled = false;
+        setStatus("Network error", true);
+      };
+
+      const fd = new FormData();
+      fd.append("video", selectedFile);
+      xhr.send(fd);
+    });
+
+    copyBtn.addEventListener("click", async () => {
+      if (!currentUrl) return;
+      await navigator.clipboard.writeText(currentUrl);
+      copyBtn.textContent = "Copied";
+      setTimeout(() => { copyBtn.textContent = "Copy"; }, 1200);
+    });
+
+    apiInput.value = getApiBase();
+    syncEndpointButton();
+    checkApi();
   </script>
 </body>
 </html>
