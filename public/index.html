@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>MP4 to Public Link</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      background: #09090b;
+      color: #f4f4f5;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+    .card {
+      background: #18181b;
+      border: 1px solid #27272a;
+      padding: 32px;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 460px;
+      text-align: center;
+    }
+    input[type="file"] { margin: 20px 0; width: 100%; color: #a1a1aa; }
+    button {
+      background: #10b981;
+      color: #09090b;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+    }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    #result {
+      margin-top: 24px;
+      display: none;
+      background: #09090b;
+      padding: 16px;
+      border-radius: 8px;
+      border: 1px solid #27272a;
+    }
+    a { color: #10b981; word-break: break-all; font-size: 14px; }
+    video { width: 100%; margin-top: 12px; border-radius: 6px; }
+    .copy-btn { margin-top: 10px; background: #27272a; color: #fff; padding: 8px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2 style="margin-top:0;">MP4 → Public Link</h2>
+    <input type="file" id="videoInput" accept="video/mp4,video/*" />
+    <button id="uploadBtn" onclick="uploadVideo()">Convert to Link</button>
+
+    <div id="result">
+      <a id="videoLink" href="#" target="_blank"></a>
+      <button class="copy-btn" onclick="copyLink()">Copy Link</button>
+      <video id="preview" controls></video>
+    </div>
+  </div>
+
+  <script>
+    async function uploadVideo() {
+      const file = document.getElementById("videoInput").files[0];
+      if (!file) return alert("Pehle MP4 video select karo!");
+
+      const btn = document.getElementById("uploadBtn");
+      btn.disabled = true;
+      btn.innerText = "Uploading...";
+
+      const formData = new FormData();
+      formData.append("video", file);
+
+      try {
+        const res = await fetch("/api/upload", { method: "POST", body: formData });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Upload failed");
+
+        const linkEl = document.getElementById("videoLink");
+        linkEl.href = data.url;
+        linkEl.innerText = data.url;
+        document.getElementById("preview").src = data.url;
+        document.getElementById("result").style.display = "block";
+      } catch (err) {
+        alert("Error: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Upload Another Video";
+      }
+    }
+
+    function copyLink() {
+      navigator.clipboard.writeText(document.getElementById("videoLink").href);
+      alert("Link copied!");
+    }
+  </script>
+</body>
+</html>
