@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Eork</title>
+  <link rel="icon" type="image/jpeg" href="/e.jpeg" />
+  <link rel="apple-touch-icon" href="/e.jpeg" />
   <style>
     :root {
       --bg: #09090b;
@@ -38,39 +40,50 @@
     }
 
     .topbar {
+      width: 100%;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      padding: 12px 16px;
+      flex-wrap: wrap;
+      gap: 12px 16px;
+      padding: 12px 28px;
       background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
+      border-bottom: 1px solid var(--border);
+      min-height: 58px;
     }
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
+      min-width: 0;
     }
     .brand-logo {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      flex-shrink: 0;
+    }
+    .brand-logo svg {
+      display: block;
+      width: 82px;
+      height: auto;
     }
     .brand-tag {
       font-family: var(--mono);
       font-size: 11px;
+      line-height: 1.2;
       color: var(--muted);
-      padding: 2px 7px;
+      padding: 3px 8px;
       border: 1px solid var(--border);
       border-radius: 999px;
+      white-space: nowrap;
     }
 
     .top-right {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
+      margin-left: auto;
     }
     .status-pill {
       display: inline-flex;
@@ -78,20 +91,14 @@
       gap: 7px;
       font-family: var(--mono);
       font-size: 11px;
+      line-height: 1.2;
       color: var(--muted);
-      padding: 6px 10px;
+      padding: 6px 11px;
       border-radius: 999px;
       background: var(--bg);
       border: 1px solid var(--border);
+      white-space: nowrap;
     }
-    .status-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #71717a;
-    }
-    .status-dot.ok { background: var(--ok); }
-    .status-dot.err { background: var(--accent-hover); }
 
     button {
       font-family: var(--sans);
@@ -108,31 +115,6 @@
     button:hover:not(:disabled) { border-color: var(--border-strong); background: #1e1e26; }
     button:active:not(:disabled) { transform: scale(0.99); }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
-
-    .drawer {
-      display: none;
-      margin-top: 10px;
-      padding: 12px 14px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      gap: 10px;
-      align-items: center;
-    }
-    .drawer.open { display: flex; flex-wrap: wrap; }
-    .drawer input {
-      flex: 1;
-      min-width: 240px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 9px 12px;
-      color: var(--text);
-      font-family: var(--mono);
-      font-size: 12px;
-      outline: none;
-    }
-    .drawer input:focus { border-color: var(--accent-hover); }
 
     .grid {
       display: grid;
@@ -152,6 +134,7 @@
       display: flex;
       flex-direction: column;
       gap: 14px;
+      min-width: 0;
     }
 
     .dropzone {
@@ -255,6 +238,7 @@
     }
     .link-box a {
       flex: 1;
+      min-width: 0;
       font-family: var(--mono);
       font-size: 12px;
       color: var(--text);
@@ -284,39 +268,71 @@
       font-family: var(--mono);
       font-size: 12px;
       color: var(--muted);
+      padding: 0 12px;
+      text-align: center;
+    }
+
+    @media (max-width: 640px) {
+      .shell {
+        padding: 14px 12px 32px;
+      }
+      .topbar {
+        padding: 10px 14px;
+        gap: 10px;
+        min-height: 50px;
+      }
+      .brand {
+        gap: 8px;
+      }
+      .brand-logo svg {
+        width: 72px;
+      }
+      .brand-tag {
+        font-size: 10px;
+        padding: 2px 7px;
+      }
+      .status-pill {
+        font-size: 10px;
+        padding: 5px 9px;
+      }
+      .topbar button {
+        font-size: 12px;
+        padding: 6px 10px;
+      }
+      .card {
+        padding: 14px;
+      }
+      .dropzone {
+        padding: 28px 16px;
+      }
+      .dropzone h1 {
+        font-size: 18px;
+      }
+      .progress-text {
+        min-width: 64px;
+      }
     }
   </style>
 </head>
 <body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo" aria-label="Eork">
+        <svg width="86" height="24" viewBox="0 0 260 72" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Eork logo">
+          <path d="M8 8H86L76 22H23V31H66V43H23V54H78L88 68H8V8Z" fill="#2563eb"/>
+          <path d="M122 24C139 24 150 34 150 47C150 60 139 70 122 70C105 70 94 60 94 47C94 34 105 24 122 24ZM122 36C113 36 108 41 108 47C108 53 113 58 122 58C131 58 136 53 136 47C136 41 131 36 122 36Z" fill="#2563eb"/>
+          <path d="M161 25H175V33C179 27 185 24 193 24H198V38H191C181 38 175 43 175 53V68H161V25Z" fill="#2563eb"/>
+          <path d="M207 8H221V42L242 25H260L235 45L261 68H242L221 49V68H207V8Z" fill="#2563eb"/>
+        </svg>
+      </div>
+      <span class="brand-tag">demo link utility</span>
+    </div>
+    <div class="top-right">
+      <div class="status-pill" id="countPill">LINKS: 0</div>
+    </div>
+  </header>
+
   <div class="shell">
-    <header class="topbar">
-      <div class="brand">
-        <div class="brand-logo" aria-label="Eork">
-          <svg width="86" height="24" viewBox="0 0 260 72" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Eork logo">
-            <path d="M8 8H86L76 22H23V31H66V43H23V54H78L88 68H8V8Z" fill="#2563eb"/>
-            <path d="M122 24C139 24 150 34 150 47C150 60 139 70 122 70C105 70 94 60 94 47C94 34 105 24 122 24ZM122 36C113 36 108 41 108 47C108 53 113 58 122 58C131 58 136 53 136 47C136 41 131 36 122 36Z" fill="#2563eb"/>
-            <path d="M161 25H175V33C179 27 185 24 193 24H198V38H191C181 38 175 43 175 53V68H161V25Z" fill="#2563eb"/>
-            <path d="M207 8H221V42L242 25H260L235 45L261 68H242L221 49V68H207V8Z" fill="#2563eb"/>
-          </svg>
-        </div>
-        <span class="brand-tag">demo link utility</span>
-      </div>
-      <div class="top-right">
-        <div class="status-pill" id="countPill">LINKS: 0</div>
-        <div class="status-pill">
-          <span class="status-dot" id="apiDot"></span>
-          <span id="apiText">checking api</span>
-        </div>
-        <button type="button" id="toggleDrawer">Backend URL</button>
-      </div>
-    </header>
-
-    <form class="drawer" id="drawer">
-      <input id="apiInput" type="url" placeholder="https://your-backend.onrender.com (blank = same origin)" />
-      <button type="submit">Save</button>
-      <button type="button" id="resetApi">Reset</button>
-    </form>
-
     <div class="grid">
       <section class="card">
         <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload video">
@@ -357,14 +373,10 @@
 
   <script>
     const API_KEY = "eork_backend_url";
+    const COUNT_KEY = "eork_links_count";
     localStorage.removeItem("eork_history_v1");
 
     const countPill = document.getElementById("countPill");
-    const apiDot = document.getElementById("apiDot");
-    const apiText = document.getElementById("apiText");
-    const toggleDrawer = document.getElementById("toggleDrawer");
-    const drawer = document.getElementById("drawer");
-    const apiInput = document.getElementById("apiInput");
     const dropzone = document.getElementById("dropzone");
     const fileInput = document.getElementById("fileInput");
     const uploadBtn = document.getElementById("uploadBtn");
@@ -378,19 +390,24 @@
     let selectedFile = null;
     let currentUrl = "";
 
-    const getApiBase = () => (localStorage.getItem(API_KEY) || "").trim().replace(/\/+$/, "");
+    const isLocal = ["localhost", "127.0.0.1"].includes(location.hostname);
+    const DEFAULT_API = isLocal ? "" : "https://mp4tolink.onrender.com";
+    const getApiBase = () => (localStorage.getItem(API_KEY) || DEFAULT_API).trim().replace(/\/+$/, "");
 
-    function syncEndpointButton() {
-      const hasSaved = Boolean(getApiBase());
-      toggleDrawer.style.display = hasSaved ? "none" : "inline-flex";
-      if (hasSaved) drawer.classList.remove("open");
-    }
+    const getSavedCount = () => {
+      const val = Number(localStorage.getItem(COUNT_KEY));
+      return Number.isFinite(val) && val >= 0 ? val : 0;
+    };
 
     const setCount = (n) => {
       if (typeof n === "number" && !Number.isNaN(n)) {
-        countPill.textContent = `LINKS: ${n}`;
+        const next = Math.max(getSavedCount(), n);
+        localStorage.setItem(COUNT_KEY, String(next));
+        countPill.textContent = `LINKS: ${next}`;
       }
     };
+
+    setCount(getSavedCount());
 
     const fmtSize = (bytes) => {
       if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
@@ -404,18 +421,13 @@
 
     async function checkApi() {
       const base = getApiBase();
-      apiDot.className = "status-dot";
-      apiText.textContent = "checking api";
       try {
         const res = await fetch(`${base}/health`, { cache: "no-store" });
         if (!res.ok) throw new Error();
         const data = await res.json().catch(() => ({}));
         if (typeof data.generatedLinks === "number") setCount(data.generatedLinks);
-        apiDot.className = "status-dot ok";
-        apiText.textContent = base ? "render connected" : "local connected";
       } catch {
-        apiDot.className = "status-dot err";
-        apiText.textContent = "api offline";
+        // Keep existing link count if health check is unavailable.
       }
     }
 
@@ -428,28 +440,6 @@
       document.getElementById("chipSize").textContent = `SIZE: ${fmtSize(file.size)}`;
       setStatus("Ready");
     }
-
-    toggleDrawer.addEventListener("click", () => {
-      drawer.classList.toggle("open");
-      apiInput.focus();
-    });
-
-    drawer.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const val = apiInput.value.trim().replace(/\/+$/, "");
-      if (val) localStorage.setItem(API_KEY, val);
-      else localStorage.removeItem(API_KEY);
-      drawer.classList.remove("open");
-      syncEndpointButton();
-      checkApi();
-    });
-
-    document.getElementById("resetApi").addEventListener("click", () => {
-      localStorage.removeItem(API_KEY);
-      apiInput.value = "";
-      syncEndpointButton();
-      checkApi();
-    });
 
     dropzone.addEventListener("click", () => fileInput.click());
     dropzone.addEventListener("keydown", (e) => {
@@ -525,8 +515,6 @@
       setTimeout(() => { copyBtn.textContent = "Copy"; }, 1200);
     });
 
-    apiInput.value = getApiBase();
-    syncEndpointButton();
     checkApi();
   </script>
 </body>

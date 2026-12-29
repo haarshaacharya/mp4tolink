@@ -1,4 +1,4 @@
-﻿const express = require("express");
+const express = require("express");
 const cors = require("cors");
 const multer = require("multer");
 const path = require("path");
@@ -31,7 +31,20 @@ function incrementCount() {
   return next;
 }
 
-app.use(cors({ origin: true }));
+const ALLOWED_ORIGINS = new Set([
+  "https://mp4tolink.vercel.app",
+  "http://localhost:3000",
+  "http://127.0.0.1:3000"
+]);
+
+app.use(
+  cors({
+    origin(origin, cb) {
+      if (!origin || ALLOWED_ORIGINS.has(origin)) return cb(null, true);
+      return cb(new Error("Not allowed by CORS"));
+    }
+  })
+);
 app.use(express.static(path.join(__dirname, "public")));
 
 app.get("/health", (req, res) => {
